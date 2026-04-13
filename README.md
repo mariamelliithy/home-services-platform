@@ -99,7 +99,7 @@ Create a `.env` file in the root (never commit this file):
 DB_CONNECTION_STRING=Host=localhost;Database=homeservices;Username=postgres;Password=yourpassword
 
 # JWT
-JWT_SECRET=5a560e099ac848e81dbcab086b556cc826e0d8a8578a98e10a599e74517fad05
+JWT_SECRET= JWT_SECERT
 JWT_ISSUER=HomeServicesAPI
 JWT_AUDIENCE=HomeServicesClient
 JWT_EXPIRY_MINUTES=60
