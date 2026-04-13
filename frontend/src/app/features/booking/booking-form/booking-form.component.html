@@ -1,0 +1,144 @@
+<div class="booking-page fade-in">
+  <div class="container">
+
+    <app-loading-spinner *ngIf="loadingPage" />
+
+    <!-- Success state -->
+    <div *ngIf="submitted" class="success-card card">
+      <div class="success-card__icon">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <h2>Booking request sent!</h2>
+      <p>
+        Your request has been sent to <strong>{{ provider?.fullName }}</strong>.
+        You'll be notified once they confirm.
+      </p>
+      <div class="success-card__actions">
+        <a routerLink="/dashboard/client" mat-raised-button color="primary">
+          View my bookings
+        </a>
+        <a routerLink="/providers" mat-stroked-button>
+          Browse more providers
+        </a>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div *ngIf="!loadingPage && !submitted && provider" class="booking-layout">
+
+      <!-- Left: Form -->
+      <div class="booking-form-wrap">
+
+        <nav class="breadcrumb">
+          <a [routerLink]="['/providers', provider.id]">{{ provider.fullName }}</a>
+          <mat-icon>chevron_right</mat-icon>
+          <span>Book a service</span>
+        </nav>
+
+        <h1 class="booking-title">Book {{ provider.fullName }}</h1>
+
+        <div *ngIf="errorMessage" class="booking-error">
+          <mat-icon>error_outline</mat-icon>{{ errorMessage }}
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" class="booking-form card">
+
+          <!-- Service type -->
+          <mat-form-field appearance="outline">
+            <mat-label>Service needed</mat-label>
+            <mat-select formControlName="serviceType">
+              <mat-option *ngFor="let s of provider.services" [value]="s">
+                <mat-icon>{{ SERVICE_TYPE_ICONS[s] }}</mat-icon>
+                {{ SERVICE_TYPE_LABELS[s] }}
+              </mat-option>
+            </mat-select>
+            <mat-error>Please select a service</mat-error>
+          </mat-form-field>
+
+          <!-- Date -->
+          <mat-form-field appearance="outline">
+            <mat-label>Preferred date</mat-label>
+            <input matInput [matDatepicker]="picker"
+                   formControlName="scheduledDate"
+                   [min]="minDate" readonly>
+            <mat-datepicker-toggle matIconSuffix [for]="picker" />
+            <mat-datepicker #picker />
+            <mat-error>Please pick a future date</mat-error>
+          </mat-form-field>
+
+          <!-- Hours -->
+          <mat-form-field appearance="outline">
+            <mat-label>Estimated hours</mat-label>
+            <mat-icon matPrefix>schedule</mat-icon>
+            <input matInput formControlName="estimatedHours" type="number" min="1" max="24">
+            <mat-hint>Between 1 and 24 hours</mat-hint>
+            <mat-error>Enter between 1 and 24 hours</mat-error>
+          </mat-form-field>
+
+          <!-- Address -->
+          <mat-form-field appearance="outline">
+            <mat-label>Service address</mat-label>
+            <mat-icon matPrefix>location_on</mat-icon>
+            <input matInput formControlName="serviceAddress"
+                   placeholder="e.g. 12 Tahrir St, Cairo">
+            <mat-error>Address is required</mat-error>
+          </mat-form-field>
+
+          <!-- Notes -->
+          <mat-form-field appearance="outline">
+            <mat-label>Additional notes (optional)</mat-label>
+            <textarea matInput formControlName="notes"
+                      rows="3"
+                      placeholder="Any special instructions..."></textarea>
+          </mat-form-field>
+
+          <mat-divider />
+
+          <!-- Price summary -->
+          <div class="price-summary">
+            <div class="price-summary__row">
+              <span>Hourly rate</span>
+              <span>EGP {{ provider.hourlyRate }}/hr</span>
+            </div>
+            <div class="price-summary__row">
+              <span>Estimated hours</span>
+              <span>× {{ form.get('estimatedHours')?.value ?? 0 }}</span>
+            </div>
+            <mat-divider />
+            <div class="price-summary__row price-summary__row--total">
+              <span>Estimated total</span>
+              <span>EGP {{ estimatedTotal }}</span>
+            </div>
+          </div>
+
+          <button mat-raised-button color="primary"
+                  type="submit"
+                  class="booking-submit"
+                  [disabled]="form.invalid || submitting">
+            <mat-spinner *ngIf="submitting" diameter="20" />
+            <mat-icon *ngIf="!submitting">calendar_today</mat-icon>
+            <span>{{ submitting ? 'Sending...' : 'Confirm booking request' }}</span>
+          </button>
+
+        </form>
+      </div>
+
+      <!-- Right: Provider summary -->
+      <aside class="provider-summary card">
+        <div class="provider-summary__avatar">
+          <img *ngIf="provider.profilePictureUrl"
+               [src]="provider.profilePictureUrl" [alt]="provider.fullName">
+          <mat-icon *ngIf="!provider.profilePictureUrl">account_circle</mat-icon>
+        </div>
+        <h3>{{ provider.fullName }}</h3>
+        <p class="provider-summary__city">
+          <mat-icon>location_on</mat-icon>{{ provider.city }}
+        </p>
+        <app-star-rating [rating]="provider.averageRating"
+                         [count]="provider.totalReviews" />
+        <p class="provider-summary__bio">{{ provider.bio }}</p>
+      </aside>
+
+    </div>
+  </div>
+</div>

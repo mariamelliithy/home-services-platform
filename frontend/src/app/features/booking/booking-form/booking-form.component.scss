@@ -1,0 +1,136 @@
+.booking-page { padding: 32px 0; }
+
+.booking-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 28px;
+  align-items: start;
+
+  @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  margin-bottom: 16px;
+
+  a    { color: var(--color-primary); }
+  span { color: var(--color-text); font-weight: 500; }
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
+.booking-title { font-size: 24px; font-weight: 700; margin-bottom: 20px; }
+
+.booking-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffebee;
+  color: #c62828;
+  border: 1px solid #ef9a9a;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.price-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0;
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--color-text-muted);
+
+    &--total {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-top: 4px;
+    }
+  }
+}
+
+.booking-submit {
+  width: 100%;
+  height: 52px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+// ─── Provider summary ──────────────────────────────────────────
+.provider-summary {
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+
+  &__avatar {
+    img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
+    mat-icon { font-size: 80px; width: 80px; height: 80px; color: #bdbdbd; }
+  }
+
+  h3  { font-size: 17px; font-weight: 700; }
+
+  &__city {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+
+    mat-icon { font-size: 14px; width: 14px; height: 14px; }
+  }
+
+  &__bio {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    text-align: left;
+  }
+}
+
+// ─── Success ───────────────────────────────────────────────────
+.success-card {
+  max-width: 480px;
+  margin: 60px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  padding: 48px;
+
+  &__icon mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: var(--color-success);
+  }
+
+  h2  { font-size: 24px; font-weight: 700; }
+  p   { color: var(--color-text-muted); line-height: 1.6; }
+
+  &__actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+}

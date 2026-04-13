@@ -1,0 +1,234 @@
+<div class="dashboard fade-in">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="dashboard__header">
+      <div>
+        <h1 class="dashboard__title">Provider dashboard</h1>
+        <p class="dashboard__subtitle">Manage your bookings and profile</p>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row" *ngIf="!loading">
+      <div class="stat-card card">
+        <mat-icon class="stat-card__icon stat-card__icon--amber">pending_actions</mat-icon>
+        <span class="stat-card__value">{{ pendingBookings.length }}</span>
+        <span class="stat-card__label">Pending requests</span>
+      </div>
+      <div class="stat-card card">
+        <mat-icon class="stat-card__icon stat-card__icon--blue">event_available</mat-icon>
+        <span class="stat-card__value">{{ activeBookings.length }}</span>
+        <span class="stat-card__label">Active jobs</span>
+      </div>
+      <div class="stat-card card">
+        <mat-icon class="stat-card__icon stat-card__icon--green">payments</mat-icon>
+        <span class="stat-card__value">EGP {{ totalEarnings }}</span>
+        <span class="stat-card__label">Total earned</span>
+      </div>
+    </div>
+
+    <app-loading-spinner *ngIf="loading" message="Loading your dashboard..." />
+
+    <ng-container *ngIf="!loading">
+      <mat-tab-group animationDuration="200ms" class="dashboard__tabs">
+
+        <!-- Pending -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>inbox</mat-icon>
+            Requests ({{ pendingBookings.length }})
+          </ng-template>
+          <div class="tab-content">
+            <div *ngIf="pendingBookings.length === 0" class="empty-state card">
+              <mat-icon>inbox</mat-icon>
+              <p>No pending booking requests.</p>
+            </div>
+            <div class="bookings-list">
+              <div *ngFor="let b of pendingBookings" class="booking-card card">
+                <div class="booking-card__header">
+                  <div class="booking-card__service">
+                    <mat-icon>{{ SERVICE_TYPE_ICONS[b.serviceType] }}</mat-icon>
+                    <span>{{ SERVICE_TYPE_LABELS[b.serviceType] }}</span>
+                  </div>
+                  <span class="badge badge--warn">Pending</span>
+                </div>
+                <div class="booking-card__body">
+                  <div class="booking-card__info-row">
+                    <mat-icon>person</mat-icon><span>{{ b.clientName }}</span>
+                  </div>
+                  <div class="booking-card__info-row">
+                    <mat-icon>calendar_today</mat-icon><span>{{ formatDate(b.scheduledDate) }}</span>
+                  </div>
+                  <div class="booking-card__info-row">
+                    <mat-icon>schedule</mat-icon><span>{{ b.estimatedHours }} hrs</span>
+                  </div>
+                  <div class="booking-card__info-row">
+                    <mat-icon>location_on</mat-icon><span>{{ b.serviceAddress }}</span>
+                  </div>
+                  <div *ngIf="b.notes" class="booking-card__info-row">
+                    <mat-icon>notes</mat-icon><span>{{ b.notes }}</span>
+                  </div>
+                </div>
+                <mat-divider />
+                <div class="booking-card__footer">
+                  <span class="booking-card__price">EGP {{ b.totalPrice }}</span>
+                  <div class="booking-card__actions">
+                    <button mat-stroked-button color="warn" (click)="rejectBooking(b)">Reject</button>
+                    <button mat-raised-button color="primary" (click)="confirmBooking(b)">Confirm</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Active -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>event_available</mat-icon>
+            Active ({{ activeBookings.length }})
+          </ng-template>
+          <div class="tab-content">
+            <div *ngIf="activeBookings.length === 0" class="empty-state card">
+              <mat-icon>event_available</mat-icon>
+              <p>No active jobs right now.</p>
+            </div>
+            <div class="bookings-list">
+              <div *ngFor="let b of activeBookings" class="booking-card card">
+                <div class="booking-card__header">
+                  <div class="booking-card__service">
+                    <mat-icon>{{ SERVICE_TYPE_ICONS[b.serviceType] }}</mat-icon>
+                    <span>{{ SERVICE_TYPE_LABELS[b.serviceType] }}</span>
+                  </div>
+                  <span class="badge" [ngClass]="BOOKING_STATUS_BADGE[b.status]">
+                    {{ BOOKING_STATUS_LABELS[b.status] }}
+                  </span>
+                </div>
+                <div class="booking-card__body">
+                  <div class="booking-card__info-row">
+                    <mat-icon>person</mat-icon><span>{{ b.clientName }}</span>
+                  </div>
+                  <div class="booking-card__info-row">
+                    <mat-icon>calendar_today</mat-icon><span>{{ formatDate(b.scheduledDate) }}</span>
+                  </div>
+                  <div class="booking-card__info-row">
+                    <mat-icon>location_on</mat-icon><span>{{ b.serviceAddress }}</span>
+                  </div>
+                </div>
+                <mat-divider />
+                <div class="booking-card__footer">
+                  <span class="booking-card__price">EGP {{ b.totalPrice }}</span>
+                  <button mat-raised-button color="accent"
+                          *ngIf="b.status === BookingStatus.Confirmed"
+                          (click)="completeBooking(b)">
+                    Mark complete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- History -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>history</mat-icon>
+            History ({{ completedBookings.length }})
+          </ng-template>
+          <div class="tab-content">
+            <div *ngIf="completedBookings.length === 0" class="empty-state card">
+              <mat-icon>history</mat-icon>
+              <p>No completed jobs yet.</p>
+            </div>
+            <div class="bookings-list">
+              <div *ngFor="let b of completedBookings" class="booking-card card booking-card--past">
+                <div class="booking-card__header">
+                  <div class="booking-card__service">
+                    <mat-icon>{{ SERVICE_TYPE_ICONS[b.serviceType] }}</mat-icon>
+                    <span>{{ SERVICE_TYPE_LABELS[b.serviceType] }}</span>
+                  </div>
+                  <span class="badge badge--success">Completed</span>
+                </div>
+                <div class="booking-card__body">
+                  <div class="booking-card__info-row">
+                    <mat-icon>person</mat-icon><span>{{ b.clientName }}</span>
+                  </div>
+                  <div class="booking-card__info-row">
+                    <mat-icon>calendar_today</mat-icon><span>{{ formatDate(b.scheduledDate) }}</span>
+                  </div>
+                </div>
+                <mat-divider />
+                <div class="booking-card__footer">
+                  <span class="booking-card__price">EGP {{ b.totalPrice }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Profile settings -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>settings</mat-icon>
+            My profile
+          </ng-template>
+          <div class="tab-content">
+            <div class="profile-settings card" *ngIf="profile">
+              <h3 class="profile-settings__title">Edit your profile</h3>
+              <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-settings__form">
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Bio</mat-label>
+                  <textarea matInput formControlName="bio" rows="4"
+                            placeholder="Describe your experience and skills..."></textarea>
+                  <mat-error>Bio is required</mat-error>
+                </mat-form-field>
+
+                <div class="profile-settings__row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Hourly rate (EGP)</mat-label>
+                    <mat-icon matPrefix>attach_money</mat-icon>
+                    <input matInput formControlName="hourlyRate" type="number" min="1">
+                    <mat-error>Enter a valid rate</mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>City</mat-label>
+                    <mat-icon matPrefix>location_on</mat-icon>
+                    <input matInput formControlName="city">
+                    <mat-error>City is required</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Services you offer</mat-label>
+                  <mat-select formControlName="services" multiple>
+                    <mat-option *ngFor="let s of serviceOptions" [value]="s.value">
+                      {{ s.label }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error>Select at least one service</mat-error>
+                </mat-form-field>
+
+                <div class="profile-settings__toggle">
+                  <mat-slide-toggle formControlName="isAvailable" color="primary">
+                    Available for bookings
+                  </mat-slide-toggle>
+                </div>
+
+                <button mat-raised-button color="primary"
+                        type="submit"
+                        [disabled]="profileForm.invalid || saving">
+                  <mat-icon>save</mat-icon>
+                  {{ saving ? 'Saving...' : 'Save changes' }}
+                </button>
+              </form>
+            </div>
+          </div>
+        </mat-tab>
+
+      </mat-tab-group>
+    </ng-container>
+  </div>
+</div>

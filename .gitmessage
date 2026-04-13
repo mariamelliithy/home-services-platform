@@ -1,0 +1,18 @@
+# Commit message convention used in this project
+# Format: <type>(<scope>): <short description>
+#
+# Types:
+#   feat     → new feature
+#   fix      → bug fix
+#   chore    → config, deps, tooling (no production code change)
+#   docs     → documentation only
+#   refactor → code change that neither fixes a bug nor adds a feature
+#   test     → adding or updating tests
+#   style    → formatting, missing semicolons (no logic change)
+#
+# Examples:
+#   feat(auth): add JWT refresh token support
+#   fix(booking): correct total price calculation for multi-hour jobs
+#   chore(deps): upgrade Angular to 17.3
+#   docs: update README with deployment instructions
+#   test(providers): add unit tests for search query handler

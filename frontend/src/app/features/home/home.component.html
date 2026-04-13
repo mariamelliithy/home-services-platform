@@ -1,0 +1,114 @@
+<div class="home fade-in">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="hero__title">
+        Find trusted help<br>
+        <span class="hero__title--accent">right in your neighbourhood</span>
+      </h1>
+      <p class="hero__subtitle">
+        Connect with verified cleaners, cooks, gardeners and more —
+        book in minutes, pay after the job.
+      </p>
+
+      <!-- Search bar -->
+      <div class="hero__search card">
+        <mat-form-field appearance="outline" class="hero__search-city">
+          <mat-label>Your city</mat-label>
+          <mat-icon matPrefix>location_on</mat-icon>
+          <input matInput [(ngModel)]="searchCity" placeholder="e.g. Cairo" (keyup.enter)="search()">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="hero__search-service">
+          <mat-label>Service type</mat-label>
+          <mat-select [(value)]="selectedService">
+            <mat-option [value]="null">All services</mat-option>
+            <mat-option *ngFor="let s of serviceOptions" [value]="s.value">
+              {{ s.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary"
+                class="hero__search-btn"
+                (click)="search()">
+          <mat-icon>search</mat-icon>
+          Search
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="container">
+      <div class="stats__grid">
+        <div *ngFor="let s of stats" class="stats__item">
+          <span class="stats__value">{{ s.value }}</span>
+          <span class="stats__label">{{ s.label }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Grid -->
+  <section class="services">
+    <div class="container">
+      <h2 class="section-title">Browse by service</h2>
+      <div class="services__grid">
+        <a *ngFor="let s of serviceOptions"
+           [routerLink]="['/providers']"
+           [queryParams]="{ serviceType: s.value }"
+           class="services__card card">
+          <mat-icon class="services__icon">{{ s.icon }}</mat-icon>
+          <span class="services__label">{{ s.label }}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how-it-works">
+    <div class="container">
+      <h2 class="section-title">How it works</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step__number">1</div>
+          <mat-icon class="step__icon">search</mat-icon>
+          <h3 class="step__title">Search</h3>
+          <p class="step__desc">Filter providers by service type, city, and hourly rate.</p>
+        </div>
+        <div class="step__arrow"><mat-icon>arrow_forward</mat-icon></div>
+        <div class="step">
+          <div class="step__number">2</div>
+          <mat-icon class="step__icon">calendar_today</mat-icon>
+          <h3 class="step__title">Book</h3>
+          <p class="step__desc">Pick a date and time, enter your address, confirm.</p>
+        </div>
+        <div class="step__arrow"><mat-icon>arrow_forward</mat-icon></div>
+        <div class="step">
+          <div class="step__number">3</div>
+          <mat-icon class="step__icon">star</mat-icon>
+          <h3 class="step__title">Review</h3>
+          <p class="step__desc">Rate your provider after the job is done.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="container">
+      <div class="cta__card card">
+        <h2 class="cta__title">Are you a service provider?</h2>
+        <p class="cta__text">Join thousands of professionals earning on their own schedule.</p>
+        <a routerLink="/auth/register" mat-raised-button color="accent">
+          <mat-icon>add_circle</mat-icon>
+          Join as a provider
+        </a>
+      </div>
+    </div>
+  </section>
+
+</div>

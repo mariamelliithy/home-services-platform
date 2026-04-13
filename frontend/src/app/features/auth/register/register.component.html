@@ -1,0 +1,87 @@
+<div class="auth-page fade-in">
+  <div class="auth-card card">
+
+    <div class="auth-card__header">
+      <mat-icon class="auth-card__logo-icon">home_repair_service</mat-icon>
+      <h1 class="auth-card__title">Create your account</h1>
+      <p class="auth-card__subtitle">Join thousands of people on HomeServices</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="auth-error">
+      <mat-icon>error_outline</mat-icon>
+      {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+
+      <!-- Role selector -->
+      <div class="role-selector">
+        <label class="role-option" [class.role-option--active]="role.value === UserRole.Client">
+          <input type="radio" formControlName="role" [value]="UserRole.Client">
+          <mat-icon>person</mat-icon>
+          <span>I need help</span>
+          <small>Hire providers</small>
+        </label>
+        <label class="role-option" [class.role-option--active]="role.value === UserRole.Provider">
+          <input type="radio" formControlName="role" [value]="UserRole.Provider">
+          <mat-icon>handyman</mat-icon>
+          <span>I offer services</span>
+          <small>Earn money</small>
+        </label>
+      </div>
+
+      <!-- Name row -->
+      <div class="name-row">
+        <mat-form-field appearance="outline">
+          <mat-label>First name</mat-label>
+          <input matInput formControlName="firstName">
+          <mat-error *ngIf="firstName.hasError('required')">Required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Last name</mat-label>
+          <input matInput formControlName="lastName">
+          <mat-error *ngIf="lastName.hasError('required')">Required</mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email address</mat-label>
+        <mat-icon matPrefix>email</mat-icon>
+        <input matInput formControlName="email" type="email">
+        <mat-error *ngIf="email.hasError('required')">Email is required</mat-error>
+        <mat-error *ngIf="email.hasError('email')">Enter a valid email</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <mat-icon matPrefix>lock</mat-icon>
+        <input matInput formControlName="password"
+               [type]="hidePassword ? 'password' : 'text'">
+        <button mat-icon-button matSuffix type="button"
+                (click)="hidePassword = !hidePassword">
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-hint>Min. 8 characters, one uppercase letter and one number</mat-hint>
+        <mat-error *ngIf="password.hasError('required')">Password is required</mat-error>
+        <mat-error *ngIf="password.hasError('minlength')">Minimum 8 characters</mat-error>
+        <mat-error *ngIf="password.hasError('pattern')">Must include uppercase and number</mat-error>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary"
+              type="submit"
+              class="auth-submit"
+              [disabled]="form.invalid || loading">
+        <mat-spinner *ngIf="loading" diameter="20" />
+        <span *ngIf="!loading">Create account</span>
+      </button>
+
+    </form>
+
+    <p class="auth-card__footer">
+      Already have an account?
+      <a routerLink="/auth/login">Sign in</a>
+    </p>
+
+  </div>
+</div>

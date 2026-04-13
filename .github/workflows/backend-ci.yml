@@ -1,0 +1,75 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'backend/**'
+
+jobs:
+  build-and-test:
+    name: Build & Test .NET
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: homeservices_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpassword
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        working-directory: backend
+        run: dotnet restore
+
+      - name: Build
+        working-directory: backend
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Run unit tests
+        working-directory: backend
+        run: >
+          dotnet test tests/HomeServices.UnitTests/HomeServices.UnitTests.csproj
+          --no-build --configuration Release
+          --logger trx
+          --results-directory ./TestResults
+
+      - name: Run integration tests
+        working-directory: backend
+        env:
+          ConnectionStrings__DefaultConnection: "Host=localhost;Database=homeservices_test;Username=postgres;Password=testpassword"
+        run: >
+          dotnet test tests/HomeServices.IntegrationTests/HomeServices.IntegrationTests.csproj
+          --no-build --configuration Release
+          --logger trx
+          --results-directory ./TestResults
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: backend/TestResults/
+          retention-days: 7

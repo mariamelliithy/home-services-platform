@@ -1,0 +1,54 @@
+<div class="auth-page fade-in">
+  <div class="auth-card card">
+
+    <div class="auth-card__header">
+      <mat-icon class="auth-card__logo-icon">home_repair_service</mat-icon>
+      <h1 class="auth-card__title">Welcome back</h1>
+      <p class="auth-card__subtitle">Sign in to your account</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="auth-error">
+      <mat-icon>error_outline</mat-icon>
+      {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email address</mat-label>
+        <mat-icon matPrefix>email</mat-icon>
+        <input matInput formControlName="email" type="email" autocomplete="email">
+        <mat-error *ngIf="email.hasError('required')">Email is required</mat-error>
+        <mat-error *ngIf="email.hasError('email')">Enter a valid email</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <mat-icon matPrefix>lock</mat-icon>
+        <input matInput formControlName="password"
+               [type]="hidePassword ? 'password' : 'text'"
+               autocomplete="current-password">
+        <button mat-icon-button matSuffix type="button"
+                (click)="hidePassword = !hidePassword">
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="password.hasError('required')">Password is required</mat-error>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary"
+              type="submit"
+              class="auth-submit"
+              [disabled]="form.invalid || loading">
+        <mat-spinner *ngIf="loading" diameter="20" />
+        <span *ngIf="!loading">Sign in</span>
+      </button>
+
+    </form>
+
+    <p class="auth-card__footer">
+      Don't have an account?
+      <a routerLink="/auth/register">Create one free</a>
+    </p>
+
+  </div>
+</div>

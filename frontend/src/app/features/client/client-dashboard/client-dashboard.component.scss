@@ -1,0 +1,132 @@
+.dashboard {
+  padding: 32px 0;
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  &__title    { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+  &__subtitle { color: var(--color-text-muted); font-size: 15px; }
+
+  &__tabs {
+    margin-top: 4px;
+
+    .mat-mdc-tab-body-wrapper { padding-top: 24px; }
+  }
+}
+
+// ─── Stats row ─────────────────────────────────────────────────
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+
+  @media (max-width: 600px) { grid-template-columns: 1fr; }
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px;
+  text-align: center;
+
+  &__icon {
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+
+    &--blue   { color: #1565c0; }
+    &--green  { color: #2e7d32; }
+    &--amber  { color: #e65100; }
+    &--purple { color: #6a1b9a; }
+  }
+
+  &__value { font-size: 28px; font-weight: 700; }
+  &__label { font-size: 13px; color: var(--color-text-muted); }
+}
+
+// ─── Tab content ───────────────────────────────────────────────
+.tab-content { padding-bottom: 32px; }
+
+// ─── Booking card ──────────────────────────────────────────────
+.bookings-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.booking-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &--past { opacity: 0.8; }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  &__service {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 15px;
+
+    mat-icon { color: var(--color-primary); }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+
+    mat-icon { font-size: 15px; width: 15px; height: 15px; flex-shrink: 0; }
+    span     { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 4px;
+  }
+
+  &__price {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--color-primary);
+  }
+}
+
+// ─── Empty state ───────────────────────────────────────────────
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px;
+  text-align: center;
+  color: var(--color-text-muted);
+
+  mat-icon { font-size: 48px; width: 48px; height: 48px; opacity: 0.35; }
+  p        { font-size: 15px; }
+}

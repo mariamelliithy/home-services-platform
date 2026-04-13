@@ -1,0 +1,119 @@
+<div class="provider-list fade-in">
+  <div class="container">
+
+    <div class="provider-list__layout">
+
+      <!-- Filters sidebar -->
+      <aside class="filters card">
+        <div class="filters__header">
+          <h3>Filters</h3>
+          <button mat-button color="warn" (click)="clearFilters()">Clear</button>
+        </div>
+
+        <form [formGroup]="filterForm" class="filters__form">
+
+          <mat-form-field appearance="outline">
+            <mat-label>City</mat-label>
+            <mat-icon matPrefix>location_on</mat-icon>
+            <input matInput formControlName="city" placeholder="e.g. Cairo">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Service type</mat-label>
+            <mat-select formControlName="serviceType">
+              <mat-option [value]="null">All services</mat-option>
+              <mat-option *ngFor="let s of serviceOptions" [value]="s.value">
+                {{ s.label }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Max hourly rate (EGP)</mat-label>
+            <mat-icon matPrefix>attach_money</mat-icon>
+            <input matInput formControlName="maxHourlyRate" type="number" min="0">
+          </mat-form-field>
+
+        </form>
+      </aside>
+
+      <!-- Results -->
+      <div class="results">
+
+        <div class="results__header">
+          <h2 class="results__title">
+            {{ result ? result.totalCount + ' providers found' : 'Browse Providers' }}
+          </h2>
+        </div>
+
+        <!-- Loading -->
+        <app-loading-spinner *ngIf="loading" message="Finding providers..." />
+
+        <!-- Empty -->
+        <div *ngIf="!loading && result?.items?.length === 0" class="results__empty card">
+          <mat-icon>search_off</mat-icon>
+          <p>No providers match your filters.</p>
+          <button mat-stroked-button (click)="clearFilters()">Clear filters</button>
+        </div>
+
+        <!-- Grid -->
+        <div *ngIf="!loading && result?.items?.length" class="results__grid">
+          <a *ngFor="let provider of result!.items"
+             [routerLink]="['/providers', provider.id]"
+             class="provider-card card">
+
+            <!-- Avatar -->
+            <div class="provider-card__avatar">
+              <img *ngIf="provider.profilePictureUrl"
+                   [src]="provider.profilePictureUrl"
+                   [alt]="provider.fullName">
+              <mat-icon *ngIf="!provider.profilePictureUrl">account_circle</mat-icon>
+            </div>
+
+            <!-- Info -->
+            <div class="provider-card__info">
+              <h3 class="provider-card__name">{{ provider.fullName }}</h3>
+              <p class="provider-card__city">
+                <mat-icon>location_on</mat-icon>{{ provider.city }}
+              </p>
+              <app-star-rating [rating]="provider.averageRating"
+                               [count]="provider.totalReviews" />
+            </div>
+
+            <!-- Services chips -->
+            <div class="provider-card__services">
+              <span *ngFor="let s of provider.services.slice(0,3)"
+                    class="service-chip">
+                <mat-icon>{{ getServiceIcon(s) }}</mat-icon>
+                {{ getServiceLabel(s) }}
+              </span>
+              <span *ngIf="provider.services.length > 3" class="service-chip service-chip--more">
+                +{{ provider.services.length - 3 }}
+              </span>
+            </div>
+
+            <!-- Footer -->
+            <div class="provider-card__footer">
+              <span class="provider-card__rate">EGP {{ provider.hourlyRate }}/hr</span>
+              <span class="badge"
+                    [class.badge--success]="provider.isAvailable"
+                    [class.badge--neutral]="!provider.isAvailable">
+                {{ provider.isAvailable ? 'Available' : 'Unavailable' }}
+              </span>
+            </div>
+
+          </a>
+        </div>
+
+        <!-- Paginator -->
+        <mat-paginator *ngIf="result && result.totalCount > pageSize"
+                       [length]="result.totalCount"
+                       [pageSize]="pageSize"
+                       [pageSizeOptions]="[9, 18, 27]"
+                       (page)="onPageChange($event)"
+                       showFirstLastButtons />
+      </div>
+
+    </div>
+  </div>
+</div>

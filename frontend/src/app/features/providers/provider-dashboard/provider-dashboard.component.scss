@@ -1,0 +1,28 @@
+@import '../../client/client-dashboard/client-dashboard.component';
+
+.profile-settings {
+  max-width: 640px;
+
+  &__title { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+
+    @media (max-width: 600px) { grid-template-columns: 1fr; }
+  }
+
+  &__toggle { padding: 8px 0 16px; }
+}
+
+.booking-card__actions {
+  display: flex;
+  gap: 8px;
+}

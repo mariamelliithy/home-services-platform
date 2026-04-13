@@ -1,0 +1,59 @@
+<mat-toolbar class="navbar">
+  <div class="navbar__inner container">
+
+    <!-- Logo -->
+    <a routerLink="/" class="navbar__logo">
+      <mat-icon class="navbar__logo-icon">home_repair_service</mat-icon>
+      <span class="navbar__logo-text">HomeServices</span>
+    </a>
+
+    <!-- Nav links -->
+    <nav class="navbar__links">
+      <a routerLink="/providers"
+         routerLinkActive="navbar__link--active"
+         class="navbar__link">
+        Browse Providers
+      </a>
+    </nav>
+
+    <!-- Right side -->
+    <div class="navbar__actions">
+
+      <!-- Logged in -->
+      <ng-container *ngIf="isLoggedIn(); else guestButtons">
+        <a [routerLink]="dashboardRoute()"
+           mat-stroked-button color="primary"
+           class="navbar__dashboard-btn">
+          <mat-icon>dashboard</mat-icon>
+          Dashboard
+        </a>
+
+        <button mat-icon-button [matMenuTriggerFor]="userMenu" class="navbar__avatar">
+          <mat-icon>account_circle</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <div class="navbar__menu-header">
+            <span class="navbar__menu-name">{{ user()?.fullName }}</span>
+            <span class="navbar__menu-email">{{ user()?.email }}</span>
+          </div>
+          <mat-divider />
+          <button mat-menu-item [routerLink]="dashboardRoute()">
+            <mat-icon>dashboard</mat-icon> My Dashboard
+          </button>
+          <mat-divider />
+          <button mat-menu-item (click)="logout()" class="navbar__logout">
+            <mat-icon>logout</mat-icon> Sign out
+          </button>
+        </mat-menu>
+      </ng-container>
+
+      <!-- Guest -->
+      <ng-template #guestButtons>
+        <a routerLink="/auth/login" mat-button color="primary">Sign in</a>
+        <a routerLink="/auth/register" mat-raised-button color="primary">Get started</a>
+      </ng-template>
+    </div>
+
+  </div>
+</mat-toolbar>

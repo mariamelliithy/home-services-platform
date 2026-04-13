@@ -1,0 +1,96 @@
+<div class="provider-detail fade-in">
+  <div class="container">
+
+    <app-loading-spinner *ngIf="loading" />
+
+    <div *ngIf="error" class="error-state card">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ error }}</p>
+      <a routerLink="/providers" mat-stroked-button>Back to providers</a>
+    </div>
+
+    <ng-container *ngIf="!loading && provider">
+
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb">
+        <a routerLink="/providers">Providers</a>
+        <mat-icon>chevron_right</mat-icon>
+        <span>{{ provider.fullName }}</span>
+      </nav>
+
+      <div class="detail-layout">
+
+        <!-- Left: Profile card -->
+        <div class="profile-card card">
+          <div class="profile-card__avatar">
+            <img *ngIf="provider.profilePictureUrl"
+                 [src]="provider.profilePictureUrl"
+                 [alt]="provider.fullName">
+            <mat-icon *ngIf="!provider.profilePictureUrl">account_circle</mat-icon>
+          </div>
+
+          <h1 class="profile-card__name">{{ provider.fullName }}</h1>
+
+          <p class="profile-card__city">
+            <mat-icon>location_on</mat-icon>{{ provider.city }}
+          </p>
+
+          <app-star-rating [rating]="provider.averageRating"
+                           [count]="provider.totalReviews"
+                           [size]="20" />
+
+          <div class="profile-card__rate">
+            EGP <strong>{{ provider.hourlyRate }}</strong> / hr
+          </div>
+
+          <span class="badge"
+                [class.badge--success]="provider.isAvailable"
+                [class.badge--neutral]="!provider.isAvailable">
+            {{ provider.isAvailable ? 'Available for bookings' : 'Currently unavailable' }}
+          </span>
+
+          <mat-divider />
+
+          <!-- Book CTA -->
+          <ng-container *ngIf="provider.isAvailable">
+            <a *ngIf="isClient()"
+               [routerLink]="['/book', provider.id]"
+               mat-raised-button color="primary"
+               class="profile-card__book-btn">
+              <mat-icon>calendar_today</mat-icon>
+              Book now
+            </a>
+
+            <a *ngIf="!isLoggedIn()"
+               routerLink="/auth/register"
+               mat-raised-button color="primary"
+               class="profile-card__book-btn">
+              Sign up to book
+            </a>
+          </ng-container>
+        </div>
+
+        <!-- Right: Bio + Services -->
+        <div class="detail-content">
+
+          <section class="detail-section card">
+            <h2 class="detail-section__title">About</h2>
+            <p class="detail-section__bio">{{ provider.bio }}</p>
+          </section>
+
+          <section class="detail-section card">
+            <h2 class="detail-section__title">Services offered</h2>
+            <div class="services-grid">
+              <div *ngFor="let s of provider.services" class="services-grid__item">
+                <mat-icon>{{ SERVICE_TYPE_ICONS[s] }}</mat-icon>
+                <span>{{ SERVICE_TYPE_LABELS[s] }}</span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </ng-container>
+
+  </div>
+</div>

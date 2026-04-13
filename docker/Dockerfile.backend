@@ -1,0 +1,30 @@
+# ─── Build stage ───────────────────────────────────────────────
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Copy solution and restore dependencies first (layer caching)
+COPY backend/*.sln ./
+COPY backend/src/HomeServices.API/HomeServices.API.csproj src/HomeServices.API/
+COPY backend/src/HomeServices.Application/HomeServices.Application.csproj src/HomeServices.Application/
+COPY backend/src/HomeServices.Domain/HomeServices.Domain.csproj src/HomeServices.Domain/
+COPY backend/src/HomeServices.Infrastructure/HomeServices.Infrastructure.csproj src/HomeServices.Infrastructure/
+
+RUN dotnet restore
+
+# Copy all source and build
+COPY backend/src/ src/
+RUN dotnet publish src/HomeServices.API/HomeServices.API.csproj \
+    -c Release -o /app/publish --no-restore
+
+# ─── Runtime stage ─────────────────────────────────────────────
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+WORKDIR /app
+
+# Security: run as non-root user
+RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
+USER appuser
+
+COPY --from=build /app/publish .
+
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "HomeServices.API.dll"]
